@@ -1,0 +1,3303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mortmain Art</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #121116;
+    --bg-elev: #191720;
+    --card: #1c1a23;
+    --card-hover: #25222f;
+    --border: #3a3228;
+    --border-brass: #6e5c3f;
+    --gold: #d9b870;
+    --gold-dim: #9c824d;
+    --gold-glow: rgba(217, 184, 112, 0.16);
+    --text: #ece5d6;
+    --text-dim: #a69c8b;
+    --text-muted: #756d60;
+    --danger: #d45d4a;
+    --unique: #d98c45;
+    --mana: #6ba4d9;
+    --void: #b37de0;
+    --ok: #78b37b;
+    --radius: 6px;
+    --gutter-left: max(16px, env(safe-area-inset-left, 0px));
+    --gutter-right: max(16px, env(safe-area-inset-right, 0px));
+    --font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #121116;
+    color: #ece5d6;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.45;
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(18, 17, 22, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-brass);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+    max-width: 100%;
+  }
+
+  .topbar-inner {
+    max-width: 1720px;
+    margin: 0 auto;
+    padding-top: 11px;
+    padding-bottom: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .brand .subtitle {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 260px;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 420px;
+    min-width: 190px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 7px 64px 7px 12px;
+    background: #100f14;
+    border: 1px solid var(--border-brass);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .search-wrap input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px var(--gold-glow);
+  }
+
+  .search-wrap input::placeholder { color: var(--text-muted); }
+
+  .search-hint {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .clear-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .clear-btn.show { display: inline-block; }
+  .clear-btn:hover { color: var(--gold); }
+
+  .refresh-btn {
+    background: var(--card);
+    border: 1px solid var(--border-brass);
+    color: var(--gold);
+    border-radius: var(--radius);
+    padding: 6px 11px;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.14s, border-color 0.14s, color 0.14s;
+  }
+  .refresh-btn:hover {
+    background: rgba(217, 184, 112, 0.15);
+    border-color: var(--gold);
+  }
+  .refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .refresh-btn.ok {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-top: 2px;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 12px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.14s, border-color 0.14s, background 0.14s;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    background: rgba(217, 184, 112, 0.05);
+  }
+
+  .tab-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+    background: rgba(217, 184, 112, 0.09);
+  }
+
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0 6px;
+    line-height: 1.55;
+  }
+
+  .tab-btn.active .tab-count {
+    color: var(--gold);
+    border-color: var(--border-brass);
+    background: rgba(217, 184, 112, 0.13);
+  }
+
+  main {
+    max-width: 1720px;
+    margin: 0 auto;
+    padding-top: 16px;
+    padding-bottom: 88px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(110, 92, 63, 0.28);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .chip {
+    appearance: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.12s;
+  }
+
+  .chip:hover {
+    border-color: var(--border-brass);
+    color: var(--text);
+  }
+
+  .chip.active {
+    background: rgba(217, 184, 112, 0.16);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .chip .c {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.78;
+  }
+
+  .meta-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .toggle-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: var(--radius);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .toggle-btn:hover { border-color: var(--border-brass); color: var(--text); }
+  .toggle-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(217, 184, 112, 0.14);
+  }
+
+  .seg-group {
+    display: inline-flex;
+    background: #111016;
+    border: 1px solid var(--border-brass);
+    border-radius: var(--radius);
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: rgba(217, 184, 112, 0.2);
+    color: var(--gold);
+    box-shadow: inset 0 0 0 1px rgba(217, 184, 112, 0.45);
+  }
+
+  .section-banner {
+    background: linear-gradient(90deg, rgba(217, 184, 112, 0.11), rgba(28, 26, 35, 0.65));
+    border: 1px solid var(--border-brass);
+    border-left: 3px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-banner strong { color: var(--gold); font-weight: 600; }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .featured-card {
+    background: var(--card);
+    border: 1px solid var(--border-brass);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .featured-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  .featured-card img {
+    display: block;
+    width: 100%;
+    max-height: 52vh;
+    object-fit: contain;
+    background: #0d0c10;
+  }
+  .featured-card .cap {
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+  }
+
+  .grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  }
+  .grid.sheet-grid {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  }
+  .grid.ui-grid {
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .grid.telegraph-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .grid.icon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.14s, background 0.14s, transform 0.14s, box-shadow 0.14s;
+  }
+
+  .card:hover {
+    border-color: var(--border-brass);
+    background: var(--card-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .card.is-unique {
+    border-color: rgba(217, 140, 69, 0.5);
+  }
+  .card.is-unique:hover {
+    border-color: var(--unique);
+    box-shadow: 0 8px 24px rgba(217, 140, 69, 0.16);
+  }
+
+  .thumb-wrap {
+    position: relative;
+    background: radial-gradient(circle at 50% 45%, #272533 0%, #100f15 100%);
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .grid.sheet-grid .thumb-wrap {
+    aspect-ratio: 16 / 10;
+    padding: 6px;
+    background: #0c0b10;
+  }
+  .grid.ui-grid .thumb-wrap {
+    aspect-ratio: 16 / 10;
+    padding: 10px;
+    background: radial-gradient(circle at 50% 45%, #24212e 0%, #0e0d13 100%);
+  }
+  .grid.telegraph-grid .thumb-wrap {
+    aspect-ratio: 4 / 3;
+    padding: 6px;
+  }
+  .grid.icon-grid .thumb-wrap {
+    aspect-ratio: 1 / 1;
+    padding: 12px;
+  }
+
+  .thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.18s ease;
+  }
+  .card:hover .thumb-wrap img {
+    transform: scale(1.03);
+  }
+
+  .pixelated img,
+  img.pixel-crisp {
+    image-rendering: pixelated;
+  }
+
+  /* THE GAME-SIZE PICTURE (the ink at the hero's play size): it holds the art grid, shown at a whole number of CSS pixels an image
+     pixel (2: the game's size; 1 only when it cannot fit), by the nearest pixel, never transformed: an ink picture is never smoothed */
+  .thumb-wrap.game-wrap {
+    background: #121217;
+  }
+  .thumb-wrap img.game-pic,
+  .lb-stage img.game-pic {
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    min-width: 0;
+    min-height: 0;
+    object-fit: fill;            /* the box is set to exactly the picture's size times its integer scale (fitGamePic) */
+    image-rendering: pixelated;
+    transition: none;
+    flex: 0 0 auto;
+  }
+  .card:hover .thumb-wrap img.game-pic { transform: none; }
+  .lb-stage img.game-pic { padding: 0; border-color: rgba(110, 92, 63, 0.5); background: #121217; }
+  .thumb-pill.game { color: #d9c08a; }
+
+  .thumb-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16, 15, 20, 0.84);
+    border: 1px solid var(--border-brass);
+    color: var(--gold);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    letter-spacing: 0.03em;
+  }
+  .thumb-pill.danger {
+    color: #ff9a88;
+    border-color: rgba(212, 93, 74, 0.7);
+    background: rgba(42, 16, 14, 0.86);
+  }
+
+  .card-body {
+    padding: 9px 11px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .card-unit {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-brief {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 3px;
+  }
+
+  .badge {
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .badge.gold { color: var(--gold); border-color: var(--border-brass); background: rgba(217, 184, 112, 0.11); }
+  .badge.unique { color: var(--unique); border-color: rgba(217, 140, 69, 0.55); background: rgba(217, 140, 69, 0.12); }
+  .badge.danger { color: #e88373; border-color: rgba(212, 93, 74, 0.5); background: rgba(212, 93, 74, 0.12); }
+  .badge.mana { color: var(--mana); border-color: rgba(107, 164, 217, 0.45); background: rgba(107, 164, 217, 0.10); }
+  .badge.void { color: var(--void); border-color: rgba(179, 125, 224, 0.45); background: rgba(179, 125, 224, 0.10); }
+  .badge.ok { color: var(--ok); border-color: rgba(120, 179, 123, 0.5); background: rgba(120, 179, 123, 0.10); }
+
+  .pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn {
+    background: var(--card);
+    border: 1px solid var(--border-brass);
+    color: var(--gold);
+    border-radius: var(--radius);
+    padding: 8px 16px;
+    font-size: 13px;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .btn:hover { background: rgba(217, 184, 112, 0.14); border-color: var(--gold); }
+  .btn.secondary { color: var(--text-dim); border-color: var(--border); }
+  .btn.secondary:hover { color: var(--text); border-color: var(--border-brass); }
+
+  .audio-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border: 1px solid var(--border-brass);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+
+  .vol-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .vol-group input[type="range"] {
+    accent-color: var(--gold);
+    width: 110px;
+    cursor: pointer;
+  }
+
+  .audio-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 8px;
+  }
+
+  .audio-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 11px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .audio-row:hover {
+    border-color: var(--border-brass);
+    background: var(--card-hover);
+  }
+  .audio-row.playing {
+    border-color: var(--gold);
+    background: rgba(217, 184, 112, 0.10);
+  }
+
+  .play-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border-brass);
+    background: #141318;
+    color: var(--gold);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    transition: all 0.12s;
+  }
+  .play-btn:hover { background: rgba(217, 184, 112, 0.18); border-color: var(--gold); }
+  .audio-row.playing .play-btn { background: var(--gold); color: #141318; border-color: var(--gold); }
+
+  .audio-info { min-width: 0; flex: 1; }
+  .audio-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .audio-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .audio-stats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .player-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(22, 20, 27, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border-brass);
+    padding: 8px 20px;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+  }
+  .player-bar.open { display: flex; }
+  .player-meta { min-width: 180px; max-width: 320px; overflow: hidden; }
+  .player-meta .t { font-size: 13px; font-weight: 600; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-meta .u { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-scrub { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .player-scrub input[type="range"] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+  .player-time { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); min-width: 72px; text-align: right; }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(9, 8, 12, 0.94);
+    backdrop-filter: blur(8px);
+    display: none;
+    grid-template-columns: 1fr 370px;
+    height: 100vh;
+  }
+  .lightbox.open { display: grid; }
+
+  .lb-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 24px 62px;
+    gap: 16px;
+    background: radial-gradient(circle at center, #201d2a 0%, #0b0a0f 100%);
+  }
+
+  .lb-stage img {
+    max-width: 100%;
+    max-height: calc(100vh - 64px);
+    object-fit: contain;
+    border: 1px solid var(--border-brass);
+    border-radius: 4px;
+    background: #100f15;
+    box-shadow: 0 16px 52px rgba(0, 0, 0, 0.78);
+  }
+  .lb-stage.art-hero img {
+    min-width: min(56vh, 420px);
+    min-height: min(56vh, 420px);
+    max-width: min(82vw, 760px);
+    max-height: 78vh;
+    padding: 14px;
+    background: radial-gradient(circle at 50% 45%, #262333 0%, #100f15 100%);
+  }
+  .lb-stage.zoom-native {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .lb-stage.zoom-native img {
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    margin: auto;
+  }
+
+  .anim-player {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 100%;
+  }
+  .anim-player.active { display: flex; }
+
+  .anim-canvas-frame {
+    position: relative;
+    padding: 18px;
+    background: radial-gradient(circle at 50% 46%, #282536 0%, #111017 100%);
+    border: 1px solid var(--border-brass);
+    border-radius: 8px;
+    box-shadow: 0 16px 52px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(217, 184, 112, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .anim-canvas-frame canvas {
+    display: block;
+    max-width: min(68vw, 660px);
+    max-height: 62vh;
+    border-radius: 3px;
+  }
+
+  .anim-status-badge {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(14, 13, 18, 0.84);
+    border: 1px solid var(--border-brass);
+    border-radius: 999px;
+    padding: 2px 9px;
+    letter-spacing: 0.04em;
+  }
+
+  .anim-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(25, 23, 32, 0.94);
+    border: 1px solid var(--border-brass);
+    border-radius: 8px;
+    padding: 8px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    min-width: min(520px, 86vw);
+  }
+
+  .anim-btn {
+    background: var(--card);
+    border: 1px solid var(--border-brass);
+    color: var(--gold);
+    border-radius: var(--radius);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 34px;
+    transition: all 0.12s;
+  }
+  .anim-btn:hover { background: rgba(217, 184, 112, 0.18); border-color: var(--gold); }
+  .anim-btn.primary {
+    background: rgba(217, 184, 112, 0.18);
+    min-width: 80px;
+  }
+
+  .anim-scrub-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .anim-scrub-wrap input[type="range"] {
+    flex: 1;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .anim-frame-lbl {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--gold);
+    min-width: 92px;
+    text-align: center;
+  }
+
+  .fps-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #121116;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+  }
+  .fps-pill {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .fps-pill:hover { color: var(--text); }
+  .fps-pill.active {
+    background: rgba(217, 184, 112, 0.22);
+    color: var(--gold);
+  }
+
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 64px;
+    background: rgba(20, 19, 24, 0.84);
+    border: 1px solid var(--border-brass);
+    color: var(--gold);
+    font-size: 22px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 5;
+  }
+  .lb-nav:hover { background: rgba(217, 184, 112, 0.18); border-color: var(--gold); }
+  .lb-prev { left: 10px; }
+  .lb-next { right: 10px; }
+
+  .lb-side {
+    background: var(--bg-elev);
+    border-left: 1px solid var(--border-brass);
+    padding: 18px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .lb-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lb-pos {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .lb-close {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .lb-close:hover { border-color: var(--gold); color: var(--gold); }
+
+  .lb-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--gold);
+    line-height: 1.3;
+  }
+
+  .lb-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .lb-field {
+    border-top: 1px solid rgba(110, 92, 63, 0.25);
+    padding-top: 10px;
+  }
+  .lb-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .lb-val {
+    font-size: 13px;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .lb-val.mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--gold);
+    background: #121116;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  .lb-val.mono:hover { border-color: var(--gold); }
+  .lb-brief {
+    font-size: 13px;
+    color: var(--text-dim);
+    white-space: pre-wrap;
+    line-height: 1.55;
+  }
+  .lb-hotkeys {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(110, 92, 63, 0.2);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 960px) {
+    .lightbox.open { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .lb-side { max-height: 42vh; border-left: none; border-top: 1px solid var(--border-brass); }
+    .grid.sheet-grid { grid-template-columns: 1fr; }
+    .featured-grid { grid-template-columns: 1fr; }
+    .audio-list { grid-template-columns: 1fr; }
+  }
+
+  /* ======================== 3D SPLAT STUDIO & DRESSING ROOM ======================== */
+  .studio3d-mount {
+    display: none;
+    height: calc(100vh - 96px);
+    min-height: 560px;
+    width: 100%;
+    overflow: hidden;
+    background: #0e0d12;
+  }
+  .studio3d-mount.active { display: block; }
+
+  .studio3d-shell {
+    display: grid;
+    grid-template-columns: 356px 1fr;
+    height: 100%;
+    width: 100%;
+  }
+
+  .studio3d-left {
+    background: linear-gradient(180deg, #17151e 0%, #121117 100%);
+    border-right: 1px solid var(--border-brass);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px 13px 18px;
+    gap: 11px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-brass) #121116;
+  }
+
+  .s3d-panel-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(110, 92, 63, 0.45);
+  }
+  .s3d-panel-hdr h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .s3d-rand-btn {
+    background: linear-gradient(180deg, rgba(217, 184, 112, 0.22), rgba(156, 130, 77, 0.12));
+    border: 1px solid var(--border-brass);
+    color: var(--gold);
+    border-radius: var(--radius);
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .s3d-rand-btn:hover {
+    border-color: var(--gold);
+    background: rgba(217, 184, 112, 0.28);
+  }
+
+  .s3d-section { display: flex; flex-direction: column; gap: 6px; }
+  .s3d-sec-lbl {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .s3d-presets-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .s3d-preset-btn {
+    background: #1c1a24;
+    border: 1px solid rgba(110, 92, 63, 0.48);
+    color: var(--text);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: all 0.13s;
+  }
+  .s3d-preset-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(217, 184, 112, 0.13);
+  }
+
+  .s3d-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .s3d-chip {
+    background: #1a1822;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s;
+  }
+  .s3d-chip:hover { color: var(--text); border-color: var(--border-brass); }
+  .s3d-chip.active {
+    background: rgba(217, 184, 112, 0.18);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .s3d-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .s3d-cnt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.78;
+  }
+
+  .s3d-slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .s3d-slot-card {
+    background: #181620;
+    border: 1px solid rgba(110, 92, 63, 0.34);
+    border-radius: 6px;
+    padding: 6px 8px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .s3d-slot-card.is-unique {
+    border-color: rgba(217, 140, 69, 0.78);
+    background: linear-gradient(135deg, rgba(217, 140, 69, 0.12) 0%, #181620 65%);
+    box-shadow: inset 0 0 0 1px rgba(217, 140, 69, 0.16);
+  }
+  .s3d-slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .s3d-slot-name {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .s3d-slot-ico { font-size: 12px; opacity: 0.85; }
+  .s3d-slot-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .s3d-slot-cnt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .s3d-uniq-badge {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ffd599;
+    background: rgba(217, 140, 69, 0.25);
+    border: 1px solid rgba(217, 140, 69, 0.75);
+    border-radius: 4px;
+    padding: 0 5px;
+    line-height: 1.5;
+  }
+  .s3d-slot-select {
+    width: 100%;
+    background: #100f15;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    padding: 5px 7px;
+    outline: none;
+    cursor: pointer;
+  }
+  .s3d-slot-select:focus { border-color: var(--gold); }
+
+  .s3d-lib-search {
+    width: 100%;
+    padding: 7px 10px;
+    background: #100f15;
+    border: 1px solid var(--border-brass);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .s3d-lib-search:focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-glow); }
+
+  .s3d-lib-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .s3d-lib-item {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    background: #181620;
+    border: 1px solid rgba(58, 50, 40, 0.75);
+    border-radius: 5px;
+    padding: 7px 9px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: all 0.12s;
+  }
+  .s3d-lib-item:hover {
+    background: #23202d;
+    border-color: var(--border-brass);
+  }
+  .s3d-lib-item.active {
+    background: rgba(217, 184, 112, 0.16);
+    border-color: var(--gold);
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  .s3d-lib-item.is-unique { border-color: rgba(217, 140, 69, 0.55); }
+  .s3d-lib-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .s3d-lib-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s3d-lib-item.active .s3d-lib-title { color: var(--gold); }
+  .s3d-lib-item-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .s3d-lib-item-sub > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s3d-anim-cnt { color: var(--gold-dim); flex-shrink: 0; }
+  .s3d-tag-cat, .s3d-tag-vfx, .s3d-tag-danger, .s3d-tag-env {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 0 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .s3d-tag-cat { background: rgba(255,255,255,0.06); color: var(--text-dim); border: 1px solid var(--border); }
+  .s3d-tag-vfx { background: rgba(179, 125, 224, 0.18); color: #d5b2f5; border: 1px solid rgba(179, 125, 224, 0.5); }
+  .s3d-tag-danger { background: rgba(212, 93, 74, 0.22); color: #f5a08f; border: 1px solid rgba(212, 93, 74, 0.65); }
+  .s3d-tag-env { background: rgba(107, 164, 217, 0.16); color: #a7d2f7; border: 1px solid rgba(107, 164, 217, 0.45); }
+  .s3d-lib-empty, .s3d-lib-more {
+    text-align: center;
+    padding: 16px 10px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .studio3d-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 44%, #1d1b28 0%, #0e0d13 100%);
+    user-select: none;
+  }
+  #studio3dCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    /* the ink's art pixels are whole device pixels; were the browser ever to rescale the canvas, by the nearest pixel only */
+    image-rendering: pixelated;
+  }
+  #studio3dCanvas:active { cursor: grabbing; }
+
+  .s3d-title-overlay {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    max-width: 340px;
+    pointer-events: none;
+    z-index: 4;
+    background: rgba(14, 13, 19, 0.68);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(110, 92, 63, 0.45);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .s3d-title-main {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .s3d-title-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  .s3d-cam-bar {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    background: rgba(16, 15, 22, 0.84);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-brass);
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  }
+  .s3d-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(110, 92, 63, 0.45);
+    margin: 0 2px;
+  }
+
+  .s3d-render-bar {
+    position: absolute;
+    top: 56px;
+    right: 16px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    max-width: 440px;
+  }
+
+  .s3d-pill {
+    background: rgba(24, 22, 32, 0.88);
+    border: 1px solid rgba(110, 92, 63, 0.5);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .s3d-pill:hover { color: var(--text); border-color: var(--gold); }
+  .s3d-pill.active {
+    background: rgba(217, 184, 112, 0.22);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .s3d-seg {
+    display: inline-flex;
+    background: rgba(16, 15, 22, 0.88);
+    border: 1px solid rgba(110, 92, 63, 0.5);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 1px;
+  }
+  .s3d-seg-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .s3d-seg-btn:hover { color: var(--text); }
+  .s3d-seg-btn.active {
+    background: rgba(217, 184, 112, 0.24);
+    color: var(--gold);
+  }
+
+  .s3d-scale-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(16, 15, 22, 0.88);
+    border: 1px solid rgba(110, 92, 63, 0.5);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    color: var(--text-dim);
+  }
+  .s3d-scale-wrap input[type="range"] {
+    width: 62px;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .s3d-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(16, 15, 22, 0.92);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 12.5px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+  }
+  .s3d-loading.show { display: inline-flex; }
+  .s3d-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(217, 184, 112, 0.25);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: s3dSpin 0.75s linear infinite;
+  }
+  @keyframes s3dSpin { to { transform: rotate(360deg); } }
+
+  .s3d-hud-row {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 66px;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .s3d-hint {
+    font-size: 11px;
+    color: rgba(236, 229, 214, 0.58);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  }
+  .s3d-stats {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(14, 13, 19, 0.72);
+    border: 1px solid rgba(110, 92, 63, 0.4);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  .s3d-anim-bar {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    background: rgba(18, 17, 24, 0.90);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-brass);
+    border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  }
+  .s3d-play-btn {
+    width: 34px;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid var(--border-brass);
+    background: rgba(217, 184, 112, 0.18);
+    color: var(--gold);
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .s3d-play-btn:hover { border-color: var(--gold); background: rgba(217, 184, 112, 0.30); }
+  .s3d-anim-select {
+    min-width: 210px;
+    max-width: 290px;
+    background: #100f15;
+    border: 1px solid var(--border-brass);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 5px 8px;
+    outline: none;
+  }
+  .s3d-anim-select:focus { border-color: var(--gold); }
+  .s3d-scrub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 120px;
+  }
+  .s3d-scrub input[type="range"] {
+    flex: 1;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  .s3d-frame-readout {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    min-width: 58px;
+    text-align: right;
+  }
+
+  @media (max-width: 1080px) {
+    .studio3d-shell { grid-template-columns: 300px 1fr; }
+    .s3d-title-overlay { display: none; }
+  }
+  @media (max-width: 780px) {
+    .studio3d-mount { height: auto; min-height: 76vh; overflow: visible; }
+    .studio3d-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; height: auto; }
+    .studio3d-left {
+      order: 2;
+      border-right: none;
+      border-top: 1px solid var(--border-brass);
+      padding: 12px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+      overflow-y: visible;
+    }
+    .studio3d-stage { order: 1; height: 56vh; min-height: 360px; max-height: 520px; width: 100%; }
+    .s3d-lib-list { max-height: 46vh; }
+    .s3d-cam-bar {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      transform: none;
+      max-width: calc(100% - 16px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-radius: 8px;
+      justify-content: flex-start;
+    }
+    .s3d-cam-bar::-webkit-scrollbar { display: none; }
+    .s3d-render-bar {
+      top: 48px;
+      left: 8px;
+      right: 8px;
+      max-width: calc(100% - 16px);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+      scrollbar-width: none;
+    }
+    .s3d-render-bar::-webkit-scrollbar { display: none; }
+    .s3d-render-bar > * { flex-shrink: 0; }
+    .s3d-hud-row { left: 8px; right: 8px; bottom: 84px; gap: 6px; flex-wrap: wrap; }
+    .s3d-hint { font-size: 10px; }
+    .s3d-stats { font-size: 10px; padding: 2px 7px; }
+    .s3d-anim-bar { left: 8px; right: 8px; bottom: 8px; padding: 6px 8px; gap: 6px; flex-wrap: wrap; }
+    .s3d-anim-select { min-width: 0; max-width: none; flex: 1 1 150px; font-size: 11.5px; }
+    .s3d-scrub { min-width: 0; flex: 1 1 130px; }
+    .s3d-frame-readout { min-width: 44px; font-size: 10.5px; }
+  }
+  @media (max-width: 640px) {
+    .brand-row { gap: 8px; padding-bottom: 8px; }
+    .brand { gap: 6px; }
+    .brand h1 { font-size: 14px; letter-spacing: 0.08em; }
+    .brand .subtitle { font-size: 11px; }
+    .header-actions { min-width: 0; width: 100%; gap: 8px; }
+    .search-wrap { min-width: 0; max-width: none; }
+    .search-wrap input { padding-right: 32px; font-size: 13px; }
+    .search-wrap .kbd { display: none; }
+    .tab-btn { padding: 8px 9px 9px; font-size: 12px; gap: 5px; }
+    main { padding-top: 12px; padding-bottom: 48px; }
+    .subbar { gap: 8px; margin-bottom: 12px; padding-bottom: 10px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; padding-bottom: 2px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; padding: 4px 10px; font-size: 11.5px; }
+    .meta-right { width: 100%; justify-content: space-between; white-space: normal; flex-wrap: wrap; gap: 6px; }
+    .section-banner { padding: 9px 12px; font-size: 12px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid.icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid.telegraph-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .grid.ui-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .grid.sheet-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .featured-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .card-body { padding: 8px 9px 9px; }
+    .card-title { font-size: 12px; }
+    .lb-stage { padding: 14px 44px; }
+    .lb-stage.art-hero img { min-width: 0; min-height: 0; max-width: 100%; max-height: 52vh; padding: 8px; }
+    .lb-nav { width: 34px; height: 50px; font-size: 18px; }
+    .lb-prev { left: 6px; }
+    .lb-next { right: 6px; }
+    .lb-side { padding: 14px 16px; }
+    .lb-hotkeys { display: none; }
+    .anim-canvas-frame { padding: 10px; max-width: 100%; }
+    .anim-canvas-frame canvas { max-width: 100%; max-height: 44vh; }
+    .anim-controls { min-width: 0; width: 100%; padding: 8px 10px; gap: 6px; }
+    .anim-scrub-wrap { min-width: 100px; }
+    .anim-frame-lbl { min-width: 72px; font-size: 10.5px; }
+  }
+</style>
+<div class="mm-static-root"><header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <h1>Mortmain · 3D Model Studio &amp; Art Gallery</h1>
+        <span class="subtitle" id="summaryLine">Loading 3D studio &amp; catalog…</span>
+      </div>
+      <div class="header-actions">
+        <div class="search-wrap">
+          <input id="searchInput" type="text" placeholder="Search unit, Void Bolt, skill, UI plate, audio…" autocomplete="off" spellcheck="false">
+          <span class="search-hint">
+            <button id="clearSearch" class="clear-btn" title="Clear search">×</button>
+            <span class="kbd">/</span>
+          </span>
+        </div>
+        <button id="refreshBtn" class="refresh-btn" title="Rescan repo recipes, sheets, UI plates &amp; audio">↻ Refresh Catalog</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabsBar" role="tablist"></nav>
+  </div>
+</header>
+
+<section id="studio3dMount" class="studio3d-mount active"></section>
+
+<main id="app" style="display:none">
+  <div class="empty">Loading Mortmain art catalog…</div>
+</main>
+
+<!-- Sticky audio bar -->
+<div class="player-bar" id="playerBar">
+  <button class="play-btn" id="barPlayBtn" title="Play / Pause">▶</button>
+  <div class="player-meta">
+    <div class="t" id="barTitle">—</div>
+    <div class="u" id="barUnit">—</div>
+  </div>
+  <div class="player-scrub">
+    <input type="range" id="barSeek" min="0" max="1000" value="0">
+    <span class="player-time" id="barTime">0:00 / 0:00</span>
+  </div>
+  <button class="toggle-btn" id="barLoopBtn" title="Toggle loop">Loop: Off</button>
+  <div class="vol-group">
+    <span>Vol</span>
+    <input type="range" id="barVol" min="0" max="1" step="0.02" value="0.8">
+  </div>
+  <button class="lb-close" id="barCloseBtn" title="Stop &amp; close">✕</button>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lb-stage" id="lbStage">
+    <button class="lb-nav lb-prev" id="lbPrev" title="Previous (←)">‹</button>
+    <img id="lbImg" alt="">
+    <div class="anim-player" id="animPlayer">
+      <div class="anim-canvas-frame">
+        <span class="anim-status-badge" id="animStatusBadge">LIVE</span>
+        <canvas id="animCanvas" width="320" height="320"></canvas>
+      </div>
+      <div class="anim-controls">
+        <button class="anim-btn primary" id="animPlayBtn" title="Play / Pause (Space)">❚❚ Pause</button>
+        <button class="anim-btn" id="animStepPrev" title="Previous Frame ([)">⏮</button>
+        <div class="anim-scrub-wrap">
+          <input type="range" id="animScrub" min="0" max="5" step="1" value="0">
+          <span class="anim-frame-lbl" id="animFrameLbl">1 / 6</span>
+        </div>
+        <button class="anim-btn" id="animStepNext" title="Next Frame (])">⏭</button>
+        <div class="fps-group" id="animFpsGroup" title="Playback speed (FPS)">
+          <button class="fps-pill" data-fps="4">4</button>
+          <button class="fps-pill active" data-fps="8">8</button>
+          <button class="fps-pill" data-fps="12">12</button>
+          <button class="fps-pill" data-fps="16">16</button>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);padding:0 5px">fps</span>
+        </div>
+      </div>
+    </div>
+    <button class="lb-nav lb-next" id="lbNext" title="Next (→)">›</button>
+  </div>
+  <aside class="lb-side">
+    <div class="lb-top">
+      <span class="lb-pos" id="lbPos">1 / 1</span>
+      <button class="lb-close" id="lbClose">Esc · Close</button>
+    </div>
+    <h2 class="lb-title" id="lbTitle"></h2>
+    <div class="lb-controls" id="lbViewModeWrap" style="display:none">
+      <div class="seg-group" id="lbViewSeg">
+        <button class="seg-btn" id="lbModeGame" data-mode="game" style="display:none" title="As the game shows it: the ink at the hero's play size (90 px, art pixel 2), at an integer scale">In game</button>
+        <button class="seg-btn" id="lbModeAnim" data-mode="anim" style="display:none">▶ Gate frames</button>
+        <button class="seg-btn active" id="lbModeArt" data-mode="art">Gate close view</button>
+        <button class="seg-btn" id="lbModeCard" data-mode="card">Gate card</button>
+      </div>
+    </div>
+    <div class="lb-controls">
+      <button class="toggle-btn active" id="lbOpen3DBtn" style="display:none">Open in 3D Studio ↗</button>
+      <button class="toggle-btn" id="lbPixelBtn" title="Toggle Pixelated / Smooth rendering (P)">Pixelated (P)</button>
+      <button class="toggle-btn" id="lbZoomBtn" title="Toggle 1:1 native zoom (Z)">1:1 Zoom (Z)</button>
+      <a class="toggle-btn" id="lbRawLink" target="_blank" rel="noopener" style="text-decoration:none">Open Raw ↗</a>
+    </div>
+    <div class="badges" id="lbBadges"></div>
+    <div class="lb-field">
+      <div class="lb-label">Unit ID (click to copy)</div>
+      <div class="lb-val mono" id="lbUnit"></div>
+    </div>
+    <div class="lb-field" id="lbEntityWrap">
+      <div class="lb-label">Entity / Category</div>
+      <div class="lb-val" id="lbEntity"></div>
+    </div>
+    <div class="lb-field" id="lbBakeWrap">
+      <div class="lb-label">Bake Provenance</div>
+      <div class="lb-val" id="lbBake" style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim)"></div>
+    </div>
+    <div class="lb-field" id="lbBriefWrap">
+      <div class="lb-label">Art Brief</div>
+      <div class="lb-brief" id="lbBrief"></div>
+    </div>
+    <div class="lb-field">
+      <div class="lb-label">Repo Path</div>
+      <div class="lb-val" id="lbFile" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)"></div>
+    </div>
+    <div class="lb-hotkeys">
+      <span><span class="kbd">←</span><span class="kbd">→</span> Navigate</span>
+      <span><span class="kbd">V</span> Switch View</span>
+      <span><span class="kbd">Space</span> Play/Pause</span>
+      <span><span class="kbd">P</span> Pixel/Smooth</span>
+      <span><span class="kbd">Z</span> 1:1 Zoom</span>
+    </div>
+  </aside>
+</div>
+
+<script>window.__MORTMAIN_STATIC__ = {"catalogUrl":"data/catalog.json","catalog3dUrl":"data/catalog3d.json","bundlesUrl":"data/bundles.json"};</script>
+<script>
+(() => {
+  const cfg = window.__MORTMAIN_STATIC__;
+  if (!cfg) return;
+
+  let indexData = null;
+  let indexPromise = null;
+  const bundleBufs = new Map();
+  const bundlePending = new Map();
+  const blobUrls = new Map();
+  const blobPending = new Map();
+  let io = null;
+
+  async function ensureIndex() {
+    if (indexData) return indexData;
+    if (!indexPromise) {
+      indexPromise = fetch(cfg.bundlesUrl || 'data/bundles.json')
+        .then((r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' loading bundles index');
+          return r.json();
+        })
+        .then((data) => {
+          indexData = data;
+          return data;
+        });
+    }
+    return indexPromise;
+  }
+
+  async function fetchBundleBuffer(bIdx) {
+    if (bundleBufs.has(bIdx)) return bundleBufs.get(bIdx);
+    if (bundlePending.has(bIdx)) return bundlePending.get(bIdx);
+    const idx = await ensureIndex();
+    const relUrl = idx.bundles[bIdx];
+    if (!relUrl) throw new Error('Missing bundle #' + bIdx);
+    const p = fetch(relUrl)
+      .then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + relUrl);
+        return r.arrayBuffer();
+      })
+      .then((ab) => {
+        bundleBufs.set(bIdx, ab);
+        bundlePending.delete(bIdx);
+        return ab;
+      })
+      .catch((err) => {
+        bundlePending.delete(bIdx);
+        throw err;
+      });
+    bundlePending.set(bIdx, p);
+    return p;
+  }
+
+  async function gunzipBuffer(slice) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('Browser lacks DecompressionStream(gzip) required for compressed 3D bundles');
+    }
+    const ds = new DecompressionStream('gzip');
+    const stream = new Blob([slice]).stream().pipeThrough(ds);
+    return await new Response(stream).arrayBuffer();
+  }
+
+  async function getArrayBuffer(id) {
+    const idx = await ensureIndex();
+    const rec = idx.entries[id];
+    if (!rec) throw new Error('Missing static bundle entry: ' + id);
+    const [bIdx, off, len, _mime, enc] = rec;
+    const ab = await fetchBundleBuffer(bIdx);
+    const slice = ab.slice(off, off + len);
+    if (enc === 'gz') return gunzipBuffer(slice);
+    return slice;
+  }
+
+  async function getBlobUrl(id) {
+    if (blobUrls.has(id)) return blobUrls.get(id);
+    if (blobPending.has(id)) return blobPending.get(id);
+    const p = (async () => {
+      const idx = await ensureIndex();
+      const rec = idx.entries[id];
+      if (!rec) throw new Error('Missing static image entry: ' + id);
+      const [bIdx, off, len, mime, enc] = rec;
+      const ab = await fetchBundleBuffer(bIdx);
+      let data = ab.slice(off, off + len);
+      if (enc === 'gz') data = await gunzipBuffer(data);
+      const url = URL.createObjectURL(new Blob([data], { type: mime || 'application/octet-stream' }));
+      blobUrls.set(id, url);
+      blobPending.delete(id);
+      return url;
+    })().catch((err) => {
+      blobPending.delete(id);
+      throw err;
+    });
+    blobPending.set(id, p);
+    return p;
+  }
+
+  function loadImgEl(img) {
+    const bid = img.dataset.bid;
+    if (!bid || img.dataset.bidState === 'loading' || img.dataset.bidState === 'done') return;
+    img.dataset.bidState = 'loading';
+    getBlobUrl(bid)
+      .then((url) => {
+        if (img.dataset.bid === bid) {
+          img.src = url;
+          img.dataset.bidState = 'done';
+        }
+      })
+      .catch(() => {
+        img.dataset.bidState = 'err';
+      });
+  }
+
+  function hydrateImages(rootEl) {
+    if (!rootEl) return;
+    const imgs = rootEl.querySelectorAll('img[data-bid]');
+    if (!imgs.length) return;
+    if (typeof IntersectionObserver === 'function') {
+      if (!io) {
+        io = new IntersectionObserver((entries) => {
+          for (const ent of entries) {
+            if (ent.isIntersecting) {
+              io.unobserve(ent.target);
+              loadImgEl(ent.target);
+            }
+          }
+        }, { rootMargin: '450px 0px' });
+      }
+      imgs.forEach((img) => {
+        if (blobUrls.has(img.dataset.bid)) {
+          img.src = blobUrls.get(img.dataset.bid);
+          img.dataset.bidState = 'done';
+        } else {
+          io.observe(img);
+        }
+      });
+    } else {
+      imgs.forEach(loadImgEl);
+    }
+  }
+
+  window.MortmainBundle = {
+    ready: ensureIndex,
+    has(id) { return Boolean(indexData && indexData.entries && indexData.entries[id]); },
+    getArrayBuffer,
+    getBlobUrl,
+    getFrames(key) { return (indexData && indexData.frames && indexData.frames[key]) || null; },
+    hydrateImages,
+  };
+})();
+</script>
+<script src="studio3d.js"></script>
+<script>
+(() => {
+  const IS_STATIC = Boolean(window.__MORTMAIN_STATIC__);
+  const BLANK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  const PAGE_SIZE = 60;
+
+  const ALL_TABS = [
+    { id: "studio_dressing", label: IS_STATIC ? "3D Hero Picker" : "3D Dressing Room", countKey: "studio_hero", is3d: true },
+    { id: "studio_models", label: "3D Models & VFX", countKey: "studio_all", is3d: true },
+    { id: "sheets", label: "Review Sheets", countKey: "sheets" },
+    { id: "ui", label: "UI & HUD Plates", countKey: "ui" },
+    { id: "icon", label: "2D Icons", countKey: "icon" },
+    { id: "audio", label: "Sounds", countKey: "audio" },
+    { id: "wearables", label: "2D Wearables", countKey: "wearables" },
+    { id: "telegraph", label: "2D Telegraphs", countKey: "telegraph" },
+    { id: "vfx", label: "2D VFX Cards", countKey: "vfx" },
+    { id: "body", label: "2D Body Cards", countKey: "body" },
+    { id: "anim", label: "2D Anim Cards", countKey: "anim" },
+    { id: "env", label: "Env & Palette", countKey: "env_palette" },
+  ];
+  const TABS = IS_STATIC ? ALL_TABS.filter((t) => t.id !== "audio") : ALL_TABS;
+
+  const UI_ORDER = ["UI Plates", "HUD Atlases", "Baseless Slot Icons", "HUD Concepts"];
+  const VFX_ORDER = [
+    "Void Bolt", "Corpse Burst", "Reap", "Void Rift", "Soul Rend",
+    "Bone Spear", "Soul Wisps", "Raise Skeletons", "Blight", "Hex Blast",
+    "Utilities", "Auras", "Boss / Monster", "States / System"
+  ];
+  const BODY_ORDER = ["Hero", "Bosses", "Monsters", "Summons", "Uniques", "Gear", "Props", "Other"];
+  const ANIM_ORDER = ["Hero", "Stalker / Bosses", "Monsters", "Summons", "Other"];
+  const ICON_ORDER = [
+    "Uniques", "Gear", "Skills", "Forms", "Runes", "Tree Nodes",
+    "Passive Web", "Keystones", "States", "Vials", "Run-Keys", "Mods", "Sigils / Sets", "Other"
+  ];
+  const WEAR_FILTERS = ["All", "Uniques", "Non-Unique Gear", "3D Bodies", "Inventory Icons"];
+
+  const framesCache = new Map();
+
+  const state = {
+    catalog: null,
+    catalog3d: null,
+    tab: "studio_dressing",
+    sub: "All",
+    query: "",
+    limit: PAGE_SIZE,
+    pixelated: true,
+    pending3dModel: null,
+    lbItems: [],
+    lbIndex: -1,
+    lbZoom: false,
+    lbMode: "art",
+    lbToken: 0,
+    audioItem: null,
+    audioLoop: false,
+    volume: 0.8,
+  };
+
+  const anim = {
+    rafId: null,
+    playing: true,
+    fps: 8,
+    frameIdx: 0,
+    lastTick: 0,
+    meta: null,
+    img: null,
+  };
+
+  const audioEl = new Audio();
+  audioEl.preload = "auto";
+  audioEl.volume = state.volume;
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function hasFullGateCard(item) {
+    return Boolean(item && item.has_gate_card);
+  }
+
+  // THE GAME-SIZE PICTURE (ART-023: the ink at the hero's play size): every body, motion, effect and telegraph's thumbnail and the
+  // lightbox's first view; the gate card one click away
+  function hasGamePic(item) {
+    return Boolean(item && (IS_STATIC ? item.game_bid : item.game_pic));
+  }
+  function hasGameStrip(item) {
+    return Boolean(item && item.game_api && (!IS_STATIC || item.game_strip_bid));
+  }
+  // the picture holds the art grid (one image pixel an art pixel); it is shown at a WHOLE number of CSS pixels an image pixel: the
+  // game's size is the art pixel (item.game_scale, the bridge's `scale`: 2), less only when it cannot fit (1), more in the lightbox;
+  // never a fraction, never smoothed
+  function gameScale(w, h, availW, availH, maxScale) {
+    if (!(w > 0 && h > 0)) return 1;
+    const s = Math.floor(Math.min(availW / w, availH / h));
+    return Math.max(1, Math.min(maxScale || 1, s));
+  }
+  function artPx(item) {
+    return (item && item.game_scale) || 2;   // (the bridge's meta `scale`; the export writes it on every card)
+  }
+  function fitGamePic(img) {
+    if (!img || !img.naturalWidth || img.src === BLANK_IMG) return;
+    const box = img.parentElement;
+    if (!box) return;
+    const lb = box.id === "lbStage";
+    const cs = getComputedStyle(box);
+    const padW = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padH = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availW = box.clientWidth - padW - (lb ? 8 : 0), availH = (lb ? Math.min(box.clientHeight, window.innerHeight * 0.86) : box.clientHeight) - padH - (lb ? 8 : 0);
+    const ap = Number(img.dataset.artPx) || 2;
+    const s = state.lbZoom && lb ? ap : gameScale(img.naturalWidth, img.naturalHeight, availW, availH, lb ? 16 : ap);
+    img.style.width = img.naturalWidth * s + "px";
+    img.style.height = img.naturalHeight * s + "px";
+    img.dataset.gameScale = String(s);
+  }
+  document.addEventListener("load", (e) => {
+    const t = e.target;
+    if (t && t.classList && t.classList.contains("game-pic")) fitGamePic(t);
+  }, true);
+  window.addEventListener("resize", () => {
+    document.querySelectorAll("img.game-pic").forEach(fitGamePic);
+  });
+
+  function shouldPixelateItem(item) {
+    if (!item) return false;
+    if (item.kind === "sheet") return false;
+    if (item.kind === "ui") return Boolean(item.small_pixel) && state.pixelated;
+    return state.pixelated;
+  }
+
+  function matchesQuery(item, q) {
+    if (!q) return true;
+    const hay = item._hay;
+    for (const tok of q) {
+      if (!hay.includes(tok)) return false;
+    }
+    return true;
+  }
+
+  function prepareIndex(cat) {
+    for (const x of (cat.sheets || [])) {
+      x._hay = `${x.title} ${x.subcat} ${x.brief} ${x.file} ${x.source_path || ""}`.toLowerCase();
+    }
+    for (const x of (cat.ui || [])) {
+      x._hay = `${x.title} ${x.subcat} ${x.source || ""} ${x.brief} ${x.file} ${x.w || ""}x${x.h || ""}`.toLowerCase();
+    }
+    for (const x of (cat.cards || [])) {
+      x._hay = `${x.title} ${x.unit} ${x.entity} ${x.name} ${x.subcat} ${x.kind} ${x.slot} ${x.light} ${x.role} ${x.wearable || ""} ${x.brief} ${x.file} ${x.bake?.bake_hash || ""}`.toLowerCase();
+    }
+    for (const x of (cat.audio || [])) {
+      x._hay = `${x.title} ${x.name} ${x.unit} ${x.family} ${x.role} ${x.file}`.toLowerCase();
+    }
+  }
+
+  function getTabPool(tabId) {
+    const cat = state.catalog;
+    if (!cat) return [];
+    if (tabId === "sheets") return cat.sheets || [];
+    if (tabId === "ui") return cat.ui || [];
+    if (tabId === "audio") return cat.audio || [];
+    if (tabId === "wearables") return (cat.cards || []).filter((c) => Boolean(c.wearable));
+    if (tabId === "env") return (cat.cards || []).filter((c) => c.kind === "env" || c.kind === "palette");
+    return (cat.cards || []).filter((c) => c.kind === tabId);
+  }
+
+  function computeSubChips(tabId, pool) {
+    if (tabId === "wearables") {
+      const counts = {
+        "All": pool.length,
+        "Uniques": pool.filter((c) => c.wearable === "Unique").length,
+        "Non-Unique Gear": pool.filter((c) => c.wearable === "Non-Unique Gear").length,
+        "3D Bodies": pool.filter((c) => c.kind === "body").length,
+        "Inventory Icons": pool.filter((c) => c.kind === "icon").length,
+      };
+      return WEAR_FILTERS.map((k) => [k, counts[k] || 0]);
+    }
+
+    const map = new Map();
+    const keyFn = tabId === "audio" ? (x) => x.family : (x) => x.subcat;
+    for (const item of pool) {
+      const k = keyFn(item) || "Other";
+      map.set(k, (map.get(k) || 0) + 1);
+    }
+
+    let order = null;
+    if (tabId === "ui") order = UI_ORDER;
+    else if (tabId === "vfx") order = VFX_ORDER;
+    else if (tabId === "body") order = BODY_ORDER;
+    else if (tabId === "anim") order = ANIM_ORDER;
+    else if (tabId === "icon") order = ICON_ORDER;
+
+    const entries = [...map.entries()];
+    if (order) {
+      entries.sort((a, b) => {
+        const ia = order.indexOf(a[0]);
+        const ib = order.indexOf(b[0]);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+    } else if (tabId === "audio") {
+      entries.sort((a, b) => (a[0] === "mix" ? -1 : b[0] === "mix" ? 1 : a[0].localeCompare(b[0])));
+    }
+    return [["All", pool.length], ...entries];
+  }
+
+  function filterItems(tabId, pool) {
+    const qTokens = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const sub = state.sub;
+    return pool.filter((item) => {
+      if (sub !== "All") {
+        if (tabId === "wearables") {
+          if (sub === "Uniques" && item.wearable !== "Unique") return false;
+          if (sub === "Non-Unique Gear" && item.wearable !== "Non-Unique Gear") return false;
+          if (sub === "3D Bodies" && item.kind !== "body") return false;
+          if (sub === "Inventory Icons" && item.kind !== "icon") return false;
+        } else if (tabId === "audio") {
+          if (item.family !== sub) return false;
+        } else {
+          if (item.subcat !== sub) return false;
+        }
+      }
+      return matchesQuery(item, qTokens);
+    });
+  }
+
+  function updateSummaryLine() {
+    if (!state.catalog) return;
+    const c = state.catalog.counts;
+    const c3 = state.catalog3d?.counts;
+    const head = state.catalog.git_head ? `HEAD ${state.catalog.git_head} · ` : "";
+    const threeStr = c3
+      ? `${c3.bodies + c3.displayItems + c3.env + c3.vfx + c3.telegraph} 3D · ${c3.uniquesTotal} Uniques · `
+      : "";
+    const soundStr = IS_STATIC ? "" : ` · ${c.audio} Sounds`;
+    $("summaryLine").textContent =
+      `${head}${threeStr}${c.sheets ?? 0} Sheets · ${c.ui ?? 0} UI · ${c.icon ?? 0} Icons${soundStr}`;
+  }
+
+  function renderTabs() {
+    const counts = state.catalog ? state.catalog.counts : {};
+    const c3 = state.catalog3d ? state.catalog3d.counts : null;
+    const bar = $("tabsBar");
+    bar.innerHTML = TABS.map((t) => {
+      let n = counts[t.countKey] ?? 0;
+      if (t.id === "studio_dressing") {
+        n = IS_STATIC
+          ? (state.catalog3d?.staticHeroPicks?.length ?? "3D")
+          : (c3 ? `${c3.uniquesTotal}★` : "3D");
+      } else if (t.id === "studio_models") {
+        n = c3 ? (c3.bodies + c3.displayItems + c3.env + c3.telegraph + c3.vfx) : "3D";
+      }
+      return `
+      <button class="tab-btn ${state.tab === t.id ? "active" : ""}" data-tab="${t.id}" role="tab">
+        <span>${esc(t.label)}</span>
+        <span class="tab-count">${n}</span>
+      </button>`;
+    }).join("");
+
+    bar.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.tab === btn.dataset.tab) return;
+        state.tab = btn.dataset.tab;
+        state.sub = "All";
+        state.limit = PAGE_SIZE;
+        renderTabs();
+        renderMain();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    });
+  }
+
+  function badgesForCard(item) {
+    const out = [];
+    if (item.wearable === "Unique") out.push(`<span class="badge unique">UNIQUE</span>`);
+    else if (item.wearable === "Non-Unique Gear") out.push(`<span class="badge">GEAR</span>`);
+
+    if (item.kind === "telegraph") out.push(`<span class="badge danger">TELEGRAPH</span>`);
+    else if (item.kind === "ui") out.push(`<span class="badge gold">UI ART</span>`);
+    else if (item.kind && item.kind !== "sheet") out.push(`<span class="badge gold">${esc(item.kind.toUpperCase())}</span>`);
+
+    if (item.subcat && item.subcat !== "Uniques" && item.subcat !== "Gear") {
+      out.push(`<span class="badge">${esc(item.subcat)}</span>`);
+    }
+    if (item.w && item.h) out.push(`<span class="badge">${item.w}×${item.h}</span>`);
+    if (item.slot) out.push(`<span class="badge">${esc(item.slot)}</span>`);
+    if (item.light) {
+      const cls = item.light === "danger" ? "danger" : item.light === "mana" ? "mana" : item.light === "void" ? "void" : "";
+      out.push(`<span class="badge ${cls}">light:${esc(item.light)}</span>`);
+    }
+    if (item.tier !== "" && item.tier !== undefined) out.push(`<span class="badge">T${esc(item.tier)}</span>`);
+    if (item.frames) out.push(`<span class="badge">${esc(item.frames)}f${item.loop ? " loop" : ""}</span>`);
+    if (item.bake?.bake_hash) out.push(`<span class="badge ok">${esc(item.bake.bake_hash.slice(0, 8))}</span>`);
+    return out.join("");
+  }
+
+  function renderMain() {
+    const app = $("app");
+    const mount3d = $("studio3dMount");
+    const tabId = state.tab;
+
+    if (tabId === "studio_dressing" || tabId === "studio_models") {
+      app.style.display = "none";
+      mount3d.classList.add("active");
+      if (window.MortmainStudio3D) {
+        const mode = tabId === "studio_models" ? "library" : "dressing";
+        const pending = state.pending3dModel;
+        state.pending3dModel = null;
+        window.MortmainStudio3D.mount(mount3d, mode, pending).then((cat3d) => {
+          if (cat3d && !state.catalog3d) {
+            state.catalog3d = cat3d;
+            updateSummaryLine();
+            renderTabs();
+          }
+        }).catch((err) => {
+          mount3d.innerHTML = `<div class="empty">Failed to initialize 3D Studio: ${esc(err.message)}</div>`;
+        });
+      }
+      return;
+    }
+
+    if (window.MortmainStudio3D) window.MortmainStudio3D.pause();
+    mount3d.classList.remove("active");
+    app.style.display = "";
+
+    const pool = getTabPool(tabId);
+    const chips = computeSubChips(tabId, pool);
+    const filtered = filterItems(tabId, pool);
+    state.lbItems = tabId === "audio" ? [] : filtered;
+
+    const showPixelToggle = tabId !== "audio" && tabId !== "sheets";
+    const subbarHtml = `
+      <div class="subbar">
+        <div class="chips" id="chipsRow">
+          ${chips.map(([label, cnt]) => `
+            <button class="chip ${state.sub === label ? "active" : ""}" data-sub="${esc(label)}">
+              <span>${esc(label)}</span>
+              <span class="c">${cnt}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="meta-right">
+          <span>Showing <strong>${Math.min(state.limit, filtered.length)}</strong> of <strong>${filtered.length}</strong></span>
+          ${showPixelToggle ? `
+            <button class="toggle-btn ${state.pixelated ? "active" : ""}" id="gridPixelBtn" title="Toggle crisp pixel-art vs smooth filtering">
+              ${state.pixelated ? "Rendering: Pixelated" : "Rendering: Smooth"}
+            </button>
+          ` : ""}
+        </div>
+      </div>
+    `;
+
+    let bannerHtml = "";
+    if (tabId === "ui") {
+      const plateCount = (state.catalog.ui || []).filter((u) => u.subcat === "UI Plates").length;
+      bannerHtml = `
+        <div class="section-banner">
+          <div>
+            <strong>UI &amp; HUD Art Gallery</strong> — Painted dark-ink UI plates (${plateCount}), UE 5.8 Slate HUD atlases, baseless gear slot studies, and HUD concepts from this repository.
+          </div>
+          ${IS_STATIC ? '<span class="badge gold">STATIC BUNDLE</span>' : '<button class="refresh-btn" id="bannerRefreshBtn">↻ Refresh Plates</button>'}
+        </div>
+      `;
+    } else if (tabId === "sheets") {
+      bannerHtml = `
+        <div class="section-banner">
+          <div><strong>Repository Review Sheets &amp; Boards (${pool.length})</strong> — Tracked contact sheets and review boards from <code>art/pipeline/sheets/</code> and <code>art/pipeline/boards/</code>.</div>
+          <span class="badge gold">TRACKED IN REPO</span>
+        </div>
+      `;
+    } else if (tabId === "telegraph") {
+      bannerHtml = `
+        <div class="section-banner">
+          <div><strong>Combat Telegraphs (${pool.length})</strong> — Rendered from current repo recipes. Click any card to inspect or jump into <strong>3D Models &amp; VFX</strong>.</div>
+          <span class="badge danger">3D READY</span>
+        </div>
+      `;
+    } else if (tabId === "anim") {
+      bannerHtml = `
+        <div class="section-banner">
+          <div><strong>Character &amp; Creature Animations (${pool.length})</strong> — Keyframes rendered from current repo motion recipes (and live 6-frame strips when gate cards exist).</div>
+          <span class="badge gold">REPO RECIPES</span>
+        </div>
+      `;
+    } else if (tabId === "wearables") {
+      const uniq = state.catalog.counts.uniques || 0;
+      const gear = (state.catalog.counts.wearables || 0) - uniq;
+      bannerHtml = `
+        <div class="section-banner">
+          <div><strong>Slice 1 Wearables &amp; Uniques</strong> — Rendered 3D CLOSE views &amp; inventory icons from current repo recipes.</div>
+          <span class="badge unique">${uniq} UNIQUES · ${gear} GEAR</span>
+        </div>
+      `;
+    }
+
+    if (tabId === "audio") {
+      renderAudioView(app, subbarHtml, filtered);
+      bindSubbar();
+      return;
+    }
+
+    if (!filtered.length) {
+      app.innerHTML = subbarHtml + bannerHtml + `<div class="empty">No assets match your filter.</div>`;
+      bindSubbar();
+      return;
+    }
+
+    let bodyHtml = "";
+
+    if (tabId === "sheets") {
+      const featured = filtered.filter((x) => x.featured);
+      const rest = filtered.filter((x) => !x.featured);
+      const sliceRest = rest.slice(0, state.limit);
+      if (featured.length) {
+        bodyHtml += `<div class="featured-grid">` + featured.map((item) => {
+          const idx = filtered.indexOf(item);
+          const imgAttrs = IS_STATIC && item.img_bid
+            ? `src="${BLANK_IMG}" data-bid="${esc(item.img_bid)}"`
+            : `src="${item.img}"`;
+          return `
+            <article class="featured-card" data-idx="${idx}">
+              <img ${imgAttrs} alt="${esc(item.title)}" loading="lazy" decoding="async">
+              <div class="cap">
+                <div>
+                  <div class="card-title" style="font-family:var(--font-display);font-size:15px;color:var(--gold)">${esc(item.title)}</div>
+                  <div class="card-brief" style="margin-top:3px">${esc(item.brief)}</div>
+                </div>
+                <span class="badge gold">FEATURED SHEET</span>
+              </div>
+            </article>
+          `;
+        }).join("") + `</div>`;
+      }
+      if (sliceRest.length) {
+        bodyHtml += `<div class="grid sheet-grid">` + sliceRest.map((item) => {
+          const idx = filtered.indexOf(item);
+          return cardHtml(item, idx);
+        }).join("") + `</div>`;
+      }
+      const rem = rest.length - sliceRest.length;
+      if (rem > 0) {
+        bodyHtml += `
+          <div class="pager">
+            <button class="btn" id="loadMoreBtn">Load ${Math.min(PAGE_SIZE, rem)} more (${rem} remaining)</button>
+            <button class="btn secondary" id="loadAllBtn">Load all ${rest.length}</button>
+          </div>
+        `;
+      }
+    } else {
+      const slice = filtered.slice(0, state.limit);
+      const gridClass =
+        tabId === "ui" ? "grid ui-grid" :
+        tabId === "telegraph" ? "grid telegraph-grid" :
+        tabId === "icon" ? "grid icon-grid" : "grid";
+      bodyHtml += `<div class="${gridClass}">` +
+        slice.map((item, i) => cardHtml(item, i)).join("") +
+        `</div>`;
+
+      const rem = filtered.length - slice.length;
+      if (rem > 0) {
+        bodyHtml += `
+          <div class="pager">
+            <button class="btn" id="loadMoreBtn">Load ${Math.min(PAGE_SIZE, rem)} more (${rem} remaining)</button>
+            <button class="btn secondary" id="loadAllBtn">Load all ${filtered.length}</button>
+          </div>
+        `;
+      }
+    }
+
+    app.innerHTML = subbarHtml + bannerHtml + bodyHtml;
+    bindSubbar();
+    if (IS_STATIC && window.MortmainBundle) {
+      window.MortmainBundle.hydrateImages(app);
+    }
+
+    app.querySelectorAll("[data-idx]").forEach((el) => {
+      el.addEventListener("click", () => openLightbox(Number(el.dataset.idx)));
+    });
+
+    const br = $("bannerRefreshBtn");
+    if (br) br.addEventListener("click", () => refreshCatalog(br));
+
+    const more = $("loadMoreBtn");
+    if (more) {
+      more.addEventListener("click", () => {
+        state.limit += PAGE_SIZE;
+        renderMain();
+      });
+    }
+    const allBtn = $("loadAllBtn");
+    if (allBtn) {
+      allBtn.addEventListener("click", () => {
+        state.limit = filtered.length;
+        renderMain();
+      });
+    }
+  }
+
+  function cardHtml(item, idx) {
+    const game = hasGamePic(item);
+    const src = game ? item.game_pic : (item.thumb || item.img);
+    const bid = game ? item.game_bid : (item.thumb_bid || item.img_bid || "");
+    const imgAttrs = IS_STATIC && bid
+      ? `src="${BLANK_IMG}" data-bid="${esc(bid)}"`
+      : `src="${src}"`;
+    const crispCls = game ? "game-pic" : (shouldPixelateItem(item) ? "pixel-crisp" : "");
+    let pillHtml = "";
+    if (game) {
+      pillHtml = `<span class="thumb-pill game" title="As the game shows it: the ink at the hero's play size (90 px, art pixel 2)">In game${item.has_3d ? " · 3D" : ""}</span>`;
+    } else if (item.has_3d) {
+      pillHtml = `<span class="thumb-pill">3D</span>`;
+    } else if (item.kind === "anim" && item.frames_api) {
+      pillHtml = `<span class="thumb-pill">▶ LIVE</span>`;
+    } else if ((item.kind === "ui" || item.kind === "sheet") && item.w && item.h) {
+      pillHtml = `<span class="thumb-pill">${item.w}×${item.h}</span>`;
+    }
+    return `
+      <article class="card ${item.wearable === "Unique" ? "is-unique" : ""}" data-idx="${idx}">
+        <div class="thumb-wrap${game ? " game-wrap" : ""}">
+          <img class="${crispCls}" ${imgAttrs}${game ? ` data-art-px="${artPx(item)}"` : ""} alt="${esc(item.title)}" loading="lazy" decoding="async">
+          ${pillHtml}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(item.title)}</div>
+          <div class="card-unit" title="${esc(item.unit || item.file)}">${esc(item.unit || item.file)}</div>
+          ${item.brief ? `<div class="card-brief">${esc(item.brief)}</div>` : ""}
+          <div class="badges">${badgesForCard(item)}</div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderAudioView(app, subbarHtml, filtered) {
+    const slice = filtered.slice(0, state.limit);
+    const rem = filtered.length - slice.length;
+    const playingId = state.audioItem ? state.audioItem.id : null;
+    const isPlaying = !audioEl.paused;
+
+    const toolbar = `
+      <div class="audio-toolbar">
+        <span style="color:var(--gold);font-weight:600">Slice 1 Sound Bank</span>
+        <span style="color:var(--text-dim);font-size:12px">Click any sound to audition immediately.</span>
+        <div class="vol-group" style="margin-left:auto">
+          <span>Master Volume</span>
+          <input type="range" id="topVol" min="0" max="1" step="0.02" value="${state.volume}">
+          <span id="topVolLbl" style="font-family:var(--font-mono);min-width:34px">${Math.round(state.volume * 100)}%</span>
+        </div>
+      </div>
+    `;
+
+    const rows = slice.length
+      ? `<div class="audio-list">` + slice.map((a) => {
+          const active = a.id === playingId;
+          const icon = active && isPlaying ? "■" : "▶";
+          return `
+            <div class="audio-row ${active ? "playing" : ""}" data-audio-id="${esc(a.id)}">
+              <button class="play-btn" title="Play / Stop">${icon}</button>
+              <div class="audio-info">
+                <div class="audio-title">${esc(a.title)}</div>
+                <div class="audio-sub" title="${esc(a.unit)}">${esc(a.unit || a.file)}</div>
+              </div>
+              <div class="audio-stats">
+                <span class="badge ${a.family === "mix" ? "gold" : ""}">${esc(a.family)}</span>
+                ${a.loop ? `<span class="badge mana">loop</span>` : ""}
+                ${a.length ? `<span>${a.length.toFixed(1)}s</span>` : ""}
+                ${a.lufs !== null && a.lufs !== undefined ? `<span title="Integrated loudness">${a.lufs} LUFS</span>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`
+      : `<div class="empty">No audio files match your filter.</div>`;
+
+    const pager = rem > 0 ? `
+      <div class="pager">
+        <button class="btn" id="loadMoreBtn">Load ${Math.min(PAGE_SIZE, rem)} more (${rem} remaining)</button>
+        <button class="btn secondary" id="loadAllBtn">Load all ${filtered.length}</button>
+      </div>
+    ` : "";
+
+    app.innerHTML = subbarHtml + toolbar + rows + pager;
+
+    const byId = new Map(slice.map((a) => [a.id, a]));
+    app.querySelectorAll(".audio-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        const item = byId.get(row.dataset.audioId);
+        if (item) toggleAudio(item);
+      });
+    });
+
+    const tv = $("topVol");
+    if (tv) tv.addEventListener("input", () => setVolume(Number(tv.value)));
+    const more = $("loadMoreBtn");
+    if (more) more.addEventListener("click", () => { state.limit += PAGE_SIZE; renderMain(); });
+    const allBtn = $("loadAllBtn");
+    if (allBtn) allBtn.addEventListener("click", () => { state.limit = filtered.length; renderMain(); });
+  }
+
+  function bindSubbar() {
+    document.querySelectorAll("#chipsRow .chip").forEach((ch) => {
+      ch.addEventListener("click", () => {
+        state.sub = ch.dataset.sub;
+        state.limit = PAGE_SIZE;
+        renderMain();
+      });
+    });
+    const px = $("gridPixelBtn");
+    if (px) {
+      px.addEventListener("click", () => {
+        state.pixelated = !state.pixelated;
+        renderMain();
+      });
+    }
+  }
+
+  async function refreshCatalog(triggerBtn) {
+    const btns = [$("refreshBtn"), triggerBtn].filter(Boolean);
+    btns.forEach((b) => { b.disabled = true; b.textContent = "↻ Refreshing…"; });
+    try {
+      const r = await fetch("/api/refresh", { method: "POST" });
+      if (window.MortmainStudio3D) window.MortmainStudio3D.clearCache();
+      state.catalog3d = null;
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      framesCache.clear();
+      const catResp = await fetch("/catalog.json?t=" + Date.now());
+      if (!catResp.ok) throw new Error(`HTTP ${catResp.status}`);
+      const cat = await catResp.json();
+      prepareIndex(cat);
+      state.catalog = cat;
+      updateSummaryLine();
+      renderTabs();
+      renderMain();
+      btns.forEach((b) => {
+        b.classList.add("ok");
+        b.textContent = `✓ Updated (${cat.counts.gate_total ?? 0} recipes)`;
+      });
+      setTimeout(() => {
+        const rb = $("refreshBtn");
+        if (rb) { rb.classList.remove("ok"); rb.disabled = false; rb.textContent = "↻ Refresh Catalog"; }
+        const br = $("bannerRefreshBtn");
+        if (br) { br.classList.remove("ok"); br.disabled = false; br.textContent = "↻ Refresh Plates"; }
+      }, 1400);
+    } catch (err) {
+      btns.forEach((b) => {
+        b.disabled = false;
+        b.textContent = "↻ Refresh Failed";
+      });
+      setTimeout(() => {
+        const rb = $("refreshBtn");
+        if (rb) rb.textContent = "↻ Refresh Catalog";
+        const br = $("bannerRefreshBtn");
+        if (br) br.textContent = "↻ Refresh Plates";
+      }, 1800);
+    }
+  }
+
+  if (IS_STATIC) {
+    const rb = $("refreshBtn");
+    if (rb) rb.style.display = "none";
+    const si = $("searchInput");
+    if (si) si.placeholder = "Search unit, Void Bolt, skill, UI plate…";
+  } else {
+    $("refreshBtn").addEventListener("click", () => refreshCatalog($("refreshBtn")));
+  }
+
+  function setVolume(v) {
+    state.volume = Math.max(0, Math.min(1, v));
+    audioEl.volume = state.volume;
+    $("barVol").value = state.volume;
+    const tv = $("topVol");
+    if (tv) tv.value = state.volume;
+    const lbl = $("topVolLbl");
+    if (lbl) lbl.textContent = `${Math.round(state.volume * 100)}%`;
+  }
+
+  function syncAudioUI() {
+    const playing = !audioEl.paused && !audioEl.ended;
+    $("barPlayBtn").textContent = playing ? "❚❚" : "▶";
+    $("barLoopBtn").textContent = `Loop: ${state.audioLoop ? "On" : "Off"}`;
+    $("barLoopBtn").classList.toggle("active", state.audioLoop);
+    if (state.tab === "audio") {
+      const activeId = state.audioItem ? state.audioItem.id : null;
+      document.querySelectorAll(".audio-row").forEach((row) => {
+        const isMe = row.dataset.audioId === activeId;
+        row.classList.toggle("playing", isMe);
+        const b = row.querySelector(".play-btn");
+        if (b) b.textContent = isMe && playing ? "■" : "▶";
+      });
+    }
+  }
+
+  function toggleAudio(item) {
+    if (state.audioItem && state.audioItem.id === item.id) {
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
+      syncAudioUI();
+      return;
+    }
+    state.audioItem = item;
+    state.audioLoop = Boolean(item.loop);
+    audioEl.loop = state.audioLoop;
+    audioEl.src = item.url;
+    audioEl.currentTime = 0;
+    $("barTitle").textContent = item.title;
+    $("barUnit").textContent = item.unit || item.file;
+    $("playerBar").classList.add("open");
+    audioEl.play().catch(() => {});
+    syncAudioUI();
+  }
+
+  audioEl.addEventListener("play", syncAudioUI);
+  audioEl.addEventListener("pause", syncAudioUI);
+  audioEl.addEventListener("ended", syncAudioUI);
+  audioEl.addEventListener("timeupdate", () => {
+    const d = audioEl.duration || 0;
+    const t = audioEl.currentTime || 0;
+    $("barSeek").value = d > 0 ? Math.round((t / d) * 1000) : 0;
+    $("barTime").textContent = `${fmtTime(t)} / ${fmtTime(d)}`;
+  });
+
+  $("barPlayBtn").addEventListener("click", () => {
+    if (!state.audioItem) return;
+    if (audioEl.paused) audioEl.play().catch(() => {});
+    else audioEl.pause();
+  });
+  $("barSeek").addEventListener("input", () => {
+    const d = audioEl.duration || 0;
+    if (d > 0) audioEl.currentTime = (Number($("barSeek").value) / 1000) * d;
+  });
+  $("barLoopBtn").addEventListener("click", () => {
+    state.audioLoop = !state.audioLoop;
+    audioEl.loop = state.audioLoop;
+    syncAudioUI();
+  });
+  $("barVol").addEventListener("input", () => setVolume(Number($("barVol").value)));
+  $("barCloseBtn").addEventListener("click", () => {
+    audioEl.pause();
+    audioEl.currentTime = 0;
+    state.audioItem = null;
+    $("playerBar").classList.remove("open");
+    syncAudioUI();
+  });
+
+  /* Live HTML5 Canvas Animation Player */
+  function stopAnimLoop() {
+    if (anim.rafId !== null) {
+      cancelAnimationFrame(anim.rafId);
+      anim.rafId = null;
+    }
+  }
+
+  function syncAnimControls() {
+    $("animPlayBtn").textContent = anim.playing ? "❚❚ Pause" : "▶ Play";
+    const frames = anim.meta ? anim.meta.frames : [];
+    const labels = anim.meta ? anim.meta.labels : [];
+    const n = frames.length;
+    const scrub = $("animScrub");
+    scrub.max = Math.max(0, n - 1);
+    scrub.value = Math.min(anim.frameIdx, Math.max(0, n - 1));
+    const lbl = labels[anim.frameIdx] || `F${anim.frameIdx + 1}`;
+    $("animFrameLbl").textContent = n ? `${anim.frameIdx + 1}/${n} · ${lbl}` : "—";
+    $("animStatusBadge").textContent = anim.playing
+      ? `● LIVE · ${anim.fps} FPS · ${lbl}`
+      : `❚❚ PAUSED · ${lbl}`;
+    document.querySelectorAll("#animFpsGroup .fps-pill").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.fps) === anim.fps);
+    });
+  }
+
+  function drawAnimFrame() {
+    if (!anim.meta || !anim.img || !anim.meta.frames.length) return;
+    const frames = anim.meta.frames;
+    const idx = ((anim.frameIdx % frames.length) + frames.length) % frames.length;
+    const [fx, fy, fw, fh] = frames[idx];
+    const canvas = $("animCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const targetMax = 520;
+    let scale = Math.min(targetMax / Math.max(1, fw), targetMax / Math.max(1, fh));
+    const game = Boolean(anim.meta.game);
+    if (game) {
+      // the game-size strip: an integer scale of its own pixels (or 1/2), the canvas shown at exactly its size, never smoothed
+      const stage = $("lbStage");
+      const availW = Math.max(120, (stage ? stage.clientWidth : window.innerWidth) - 150);
+      const availH = Math.max(120, window.innerHeight * 0.62);
+      const ap = Number(anim.meta.scale) || 2;
+      scale = state.lbZoom ? ap : gameScale(fw, fh, availW, availH, 16);
+    } else if (state.pixelated) {
+      scale = Math.max(1, Math.floor(scale));
+      if (scale === 1 && Math.max(fw, fh) < 260) scale = 2;
+    }
+    const cw = Math.max(1, Math.round(fw * scale));
+    const ch = Math.max(1, Math.round(fh * scale));
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    canvas.style.imageRendering = game || state.pixelated ? "pixelated" : "auto";
+    canvas.style.width = game ? cw + "px" : "";
+    canvas.style.height = game ? ch + "px" : "";
+    canvas.style.maxWidth = game ? "none" : "";
+    canvas.style.maxHeight = game ? "none" : "";
+    ctx.imageSmoothingEnabled = game ? false : !state.pixelated;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(anim.img, fx, fy, fw, fh, 0, 0, cw, ch);
+    syncAnimControls();
+  }
+
+  function animTick(now) {
+    if (!playerActive() || !$("lightbox").classList.contains("open")) {
+      anim.rafId = null;
+      return;
+    }
+    if (anim.playing && anim.meta && anim.meta.frames.length > 1) {
+      const interval = 1000 / Math.max(1, anim.fps);
+      if (now - anim.lastTick >= interval) {
+        anim.lastTick = now;
+        anim.frameIdx = (anim.frameIdx + 1) % anim.meta.frames.length;
+        drawAnimFrame();
+      }
+    }
+    anim.rafId = requestAnimationFrame(animTick);
+  }
+
+  async function startAnimPlayer(item, token) {
+    stopAnimLoop();
+    anim.meta = null;
+    anim.img = null;
+    anim.frameIdx = 0;
+    anim.playing = true;
+    $("animStatusBadge").textContent = "Loading frames…";
+    // "In game": the game-size strip (its frames meta from /api/gamepic, its picture the strip); else the gate card's frames
+    const game = state.lbMode === "game";
+    const framesKey = game ? item.game_api : item.frames_api;
+    const imgBid = game ? item.game_strip_bid : item.img_bid;
+
+    let meta = framesCache.get(framesKey);
+    if (!meta) {
+      try {
+        if (IS_STATIC && window.MortmainBundle) {
+          meta = window.MortmainBundle.getFrames(framesKey);
+          if (!meta) throw new Error("Missing static frames metadata");
+        } else {
+          const resp = await fetch(framesKey);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          meta = await resp.json();
+        }
+        framesCache.set(framesKey, meta);
+      } catch (err) {
+        if (token === state.lbToken) {
+          state.lbMode = "art";
+          renderLightboxStage();
+        }
+        return;
+      }
+    }
+    if (token !== state.lbToken) return;
+
+    if (!meta.frames || meta.frames.length < 2) {
+      state.lbMode = "art";
+      renderLightboxStage();
+      return;
+    }
+
+    let imgSrc = meta.img || item.img;
+    const playMode = state.lbMode;
+    if (IS_STATIC && window.MortmainBundle && imgBid) {
+      try {
+        imgSrc = await window.MortmainBundle.getBlobUrl(imgBid);
+      } catch {
+        if (token === state.lbToken) {
+          state.lbMode = "art";
+          renderLightboxStage();
+        }
+        return;
+      }
+      if (token !== state.lbToken || state.lbMode !== playMode) return;
+    }
+
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (token !== state.lbToken || state.lbMode !== playMode) return;
+      anim.meta = meta;
+      anim.img = img;
+      anim.fps = meta.default_fps || 8;
+      if (![4, 8, 12, 16].includes(anim.fps)) anim.fps = 8;
+      anim.frameIdx = 0;
+      anim.lastTick = performance.now();
+      drawAnimFrame();
+      stopAnimLoop();
+      anim.rafId = requestAnimationFrame(animTick);
+    };
+    img.onerror = () => {
+      if (token === state.lbToken) {
+        state.lbMode = "art";
+        renderLightboxStage();
+      }
+    };
+    img.src = imgSrc;
+  }
+
+  $("animPlayBtn").addEventListener("click", () => {
+    anim.playing = !anim.playing;
+    anim.lastTick = performance.now();
+    syncAnimControls();
+  });
+  $("animStepPrev").addEventListener("click", () => {
+    if (!anim.meta || !anim.meta.frames.length) return;
+    anim.playing = false;
+    anim.frameIdx = (anim.frameIdx - 1 + anim.meta.frames.length) % anim.meta.frames.length;
+    drawAnimFrame();
+  });
+  $("animStepNext").addEventListener("click", () => {
+    if (!anim.meta || !anim.meta.frames.length) return;
+    anim.playing = false;
+    anim.frameIdx = (anim.frameIdx + 1) % anim.meta.frames.length;
+    drawAnimFrame();
+  });
+  $("animScrub").addEventListener("input", () => {
+    if (!anim.meta || !anim.meta.frames.length) return;
+    anim.playing = false;
+    anim.frameIdx = Number($("animScrub").value);
+    drawAnimFrame();
+  });
+  $("animFpsGroup").querySelectorAll(".fps-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      anim.fps = Number(btn.dataset.fps);
+      anim.lastTick = performance.now();
+      syncAnimControls();
+    });
+  });
+
+  // the anim player runs for the gate's frames ("anim") and for a game-size strip ("game")
+  function playerActive() {
+    const it = state.lbItems[state.lbIndex];
+    return state.lbMode === "anim" || (state.lbMode === "game" && hasGameStrip(it));
+  }
+
+  function openLightbox(idx) {
+    if (!state.lbItems.length) return;
+    state.lbIndex = (idx + state.lbItems.length) % state.lbItems.length;
+    const item = state.lbItems[state.lbIndex];
+    if (hasGamePic(item)) {
+      state.lbMode = "game";
+    } else if (item && item.frames_api && (item.kind === "anim" || item.kind === "telegraph")) {
+      state.lbMode = "anim";
+    } else {
+      state.lbMode = "art";
+    }
+    state.lbZoom = false;
+    $("lightbox").classList.add("open");
+    $("lightbox").setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    renderLightbox();
+  }
+
+  function closeLightbox() {
+    stopAnimLoop();
+    state.lbToken += 1;
+    $("lightbox").classList.remove("open");
+    $("lightbox").setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    state.lbIndex = -1;
+  }
+
+  function renderLightboxStage() {
+    const item = state.lbItems[state.lbIndex];
+    if (!item) return;
+    const hasGate = hasFullGateCard(item);
+    const hasAnim = Boolean(item.frames_api);
+    const hasGame = hasGamePic(item);
+
+    if (state.lbMode === "game" && !hasGame) {
+      state.lbMode = "art";
+    }
+    if (state.lbMode !== "game" && !hasGate) {
+      state.lbMode = hasGame ? "game" : "art";
+    } else if (state.lbMode === "anim" && !hasAnim) {
+      state.lbMode = "art";
+    }
+    // (the gate's close view is the crop of its panel: the export keeps it only for cards without a game-size picture)
+    const hasCrop = hasGate && (!IS_STATIC || Boolean(item.thumb_bid));
+    if (hasGate && state.lbMode === "art" && !hasCrop) state.lbMode = hasGame ? "game" : "card";
+
+    const stage = $("lbStage");
+    const img = $("lbImg");
+    const player = $("animPlayer");
+
+    $("lbViewModeWrap").style.display = hasGate || hasGame ? "" : "none";
+    const btnGame = $("lbModeGame");
+    const btnAnim = $("lbModeAnim");
+    const btnArt = $("lbModeArt");
+    const btnCard = $("lbModeCard");
+    btnGame.style.display = hasGame ? "" : "none";
+    btnGame.classList.toggle("active", state.lbMode === "game");
+    btnAnim.style.display = hasGate && hasAnim ? "" : "none";
+    btnArt.style.display = hasCrop ? "" : "none";
+    btnCard.style.display = hasGate ? "" : "none";
+    btnAnim.textContent =
+      item.kind === "vfx" ? "▶ Gate peak / core" :
+      item.kind === "palette" ? "▶ Compare" : "▶ Gate frames";
+    btnAnim.classList.toggle("active", state.lbMode === "anim");
+    btnArt.classList.toggle("active", state.lbMode === "art");
+    btnCard.classList.toggle("active", state.lbMode === "card");
+
+    const open3dBtn = $("lbOpen3DBtn");
+    open3dBtn.style.display = item.has_3d ? "" : "none";
+
+    const pixelActive = shouldPixelateItem(item);
+    $("lbPixelBtn").classList.toggle("active", state.pixelated);
+    $("lbPixelBtn").textContent = state.pixelated ? "Pixelated (P)" : "Smooth (P)";
+    $("lbZoomBtn").classList.toggle("active", state.lbZoom);
+    $("lbZoomBtn").style.display = state.lbMode === "anim" ? "none" : "";
+    $("lbZoomBtn").textContent = state.lbMode === "game" ? "Exact game size (Z)" : "1:1 Zoom (Z)";
+    $("lbPixelBtn").style.display = state.lbMode === "game" ? "none" : "";   // (the game's picture is always shown by the nearest pixel)
+
+    if ((state.lbMode === "anim" && hasAnim) || (state.lbMode === "game" && hasGameStrip(item))) {
+      img.style.display = "none";
+      img.classList.remove("game-pic");
+      stage.classList.remove("art-hero", "zoom-native");
+      player.classList.add("active");
+      $("lbRawLink").style.display = IS_STATIC ? "none" : "";
+      if (!IS_STATIC) $("lbRawLink").href = state.lbMode === "game" ? item.game_pic : item.img;
+      const myToken = ++state.lbToken;
+      startAnimPlayer(item, myToken);
+    } else if (state.lbMode === "game") {
+      // the game-size picture at an integer scale (fitGamePic on load), never smoothed
+      stopAnimLoop();
+      const myToken = ++state.lbToken;
+      player.classList.remove("active");
+      img.style.display = "";
+      img.alt = item.title;
+      img.classList.add("game-pic");
+      img.dataset.artPx = String(artPx(item));
+      img.style.imageRendering = "pixelated";
+      img.style.width = "";
+      img.style.height = "";
+      stage.classList.remove("art-hero");
+      stage.classList.toggle("zoom-native", state.lbZoom);
+      if (IS_STATIC && window.MortmainBundle) {
+        $("lbRawLink").style.display = "none";
+        img.src = BLANK_IMG;
+        window.MortmainBundle.getBlobUrl(item.game_bid).then((url) => {
+          if (myToken !== state.lbToken) return;
+          img.src = url;
+        }).catch(() => {});
+      } else {
+        if (img.getAttribute("src") === item.game_pic && img.complete) fitGamePic(img);
+        img.src = item.game_pic;
+        $("lbRawLink").style.display = "";
+        $("lbRawLink").href = item.game_pic;
+      }
+    } else {
+      stopAnimLoop();
+      const myToken = ++state.lbToken;
+      player.classList.remove("active");
+      img.style.display = "";
+      img.classList.remove("game-pic");
+      img.style.width = "";
+      img.style.height = "";
+      const showCropped = Boolean(item.thumb || item.thumb_bid) && state.lbMode === "art";
+      img.alt = item.title;
+      img.style.imageRendering = (state.lbMode === "card" ? false : pixelActive) ? "pixelated" : "auto";
+      stage.classList.toggle("art-hero", showCropped && !state.lbZoom);
+      stage.classList.toggle("zoom-native", state.lbZoom);
+      if (IS_STATIC && window.MortmainBundle) {
+        const bid = showCropped ? (item.thumb_bid || item.img_bid) : (item.img_bid || item.thumb_bid);
+        $("lbRawLink").style.display = "none";
+        img.src = BLANK_IMG;
+        if (bid) {
+          window.MortmainBundle.getBlobUrl(bid).then((url) => {
+            if (myToken !== state.lbToken) return;
+            img.src = url;
+          }).catch(() => {});
+        }
+      } else {
+        const targetUrl = showCropped ? item.thumb : item.img;
+        img.src = targetUrl;
+        $("lbRawLink").style.display = "";
+        $("lbRawLink").href = targetUrl;
+      }
+    }
+  }
+
+  function formatBakeText(b) {
+    if (!b) return "—";
+    const lines = [];
+    if (b.source) lines.push(`source: ${b.source}`);
+    if (b.bake_hash) lines.push(`bake_hash: ${b.bake_hash}`);
+    if (b.rhash) lines.push(`rhash: ${b.rhash}`);
+    if (b.review) lines.push(`review: ${b.review}`);
+    if (b.passed) lines.push(`passed: ${b.passed}`);
+    if (b.pack_file) lines.push(`pack: ${b.pack_file}`);
+    if (b.gate_card) lines.push(`gate_card: ${b.gate_card}`);
+    if (b.git_head) lines.push(`git_head: ${b.git_head}`);
+    return lines.join("\n") || "—";
+  }
+
+  function renderLightbox() {
+    const item = state.lbItems[state.lbIndex];
+    if (!item) return;
+
+    renderLightboxStage();
+
+    $("lbPos").textContent = `${state.lbIndex + 1} / ${state.lbItems.length}`;
+    $("lbTitle").textContent = item.title;
+    $("lbBadges").innerHTML = badgesForCard(item);
+    $("lbUnit").textContent = item.unit || item.file;
+    $("lbEntityWrap").style.display = item.entity ? "" : "none";
+    $("lbEntity").textContent = item.entity || "";
+    $("lbBake").textContent = formatBakeText(item.bake);
+    $("lbBake").style.whiteSpace = "pre-wrap";
+    $("lbBriefWrap").style.display = item.brief ? "" : "none";
+    $("lbBrief").textContent = item.brief || "";
+    $("lbFile").textContent = item.source_path || item.file || "";
+  }
+
+  function cycleLightboxMode() {
+    const item = state.lbItems[state.lbIndex];
+    const crop = !IS_STATIC || Boolean(item && item.thumb_bid);
+    const gate = hasFullGateCard(item) ? (item.frames_api ? ["anim"] : []).concat(crop ? ["art"] : [], ["card"]) : [];
+    const modes = (hasGamePic(item) ? ["game"] : []).concat(gate);
+    if (modes.length < 2) return;
+    const next = modes[(modes.indexOf(state.lbMode) + 1) % modes.length];
+    state.lbMode = next;
+    state.lbZoom = false;
+    renderLightboxStage();
+  }
+
+  $("lbOpen3DBtn").addEventListener("click", () => {
+    const item = state.lbItems[state.lbIndex];
+    if (!item || !item.has_3d) return;
+    const stem = item.stem || (item.id || "").split(":")[1];
+    closeLightbox();
+    state.pending3dModel = { kind: item.kind, id: stem };
+    state.tab = "studio_models";
+    renderTabs();
+    renderMain();
+  });
+
+  $("lbModeGame").addEventListener("click", () => { state.lbMode = "game"; state.lbZoom = false; renderLightboxStage(); });
+  $("lbModeAnim").addEventListener("click", () => { state.lbMode = "anim"; state.lbZoom = false; renderLightboxStage(); });
+  $("lbModeArt").addEventListener("click", () => { state.lbMode = "art"; renderLightboxStage(); });
+  $("lbModeCard").addEventListener("click", () => { state.lbMode = "card"; renderLightboxStage(); });
+
+  $("lbPrev").addEventListener("click", () => openLightbox(state.lbIndex - 1));
+  $("lbNext").addEventListener("click", () => openLightbox(state.lbIndex + 1));
+  $("lbClose").addEventListener("click", closeLightbox);
+  $("lbStage").addEventListener("click", (e) => {
+    if (e.target === $("lbStage")) closeLightbox();
+  });
+  $("lbPixelBtn").addEventListener("click", () => {
+    state.pixelated = !state.pixelated;
+    if (state.lbMode === "anim") {
+      $("lbPixelBtn").classList.toggle("active", state.pixelated);
+      $("lbPixelBtn").textContent = state.pixelated ? "Pixelated (P)" : "Smooth (P)";
+      drawAnimFrame();
+    } else {
+      renderLightboxStage();
+    }
+  });
+  $("lbZoomBtn").addEventListener("click", () => {
+    state.lbZoom = !state.lbZoom;
+    renderLightboxStage();
+  });
+  $("lbUnit").addEventListener("click", () => {
+    const txt = $("lbUnit").textContent;
+    if (navigator.clipboard && txt) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = $("lbUnit").textContent;
+        $("lbUnit").textContent = "Copied: " + old;
+        setTimeout(() => { if ($("lbUnit").textContent.startsWith("Copied:")) $("lbUnit").textContent = old; }, 900);
+      }).catch(() => {});
+    }
+  });
+
+  const searchInput = $("searchInput");
+  const clearSearch = $("clearSearch");
+  let searchTimer = null;
+  searchInput.addEventListener("input", () => {
+    state.query = searchInput.value;
+    clearSearch.classList.toggle("show", Boolean(state.query));
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      if (state.tab === "studio_dressing" || state.tab === "studio_models") {
+        if (state.query.trim() && state.tab === "studio_dressing") {
+          state.tab = "studio_models";
+          renderTabs();
+          renderMain();
+        }
+        window.MortmainStudio3D?.setLibraryQuery(state.query);
+        return;
+      }
+      state.limit = PAGE_SIZE;
+      renderMain();
+    }, 80);
+  });
+  clearSearch.addEventListener("click", () => {
+    searchInput.value = "";
+    state.query = "";
+    clearSearch.classList.remove("show");
+    if (state.tab === "studio_models" || state.tab === "studio_dressing") {
+      window.MortmainStudio3D?.setLibraryQuery("");
+      searchInput.focus();
+      return;
+    }
+    state.limit = PAGE_SIZE;
+    renderMain();
+    searchInput.focus();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const lbOpen = $("lightbox").classList.contains("open");
+    if (lbOpen) {
+      if (e.key === "Escape") { e.preventDefault(); closeLightbox(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); openLightbox(state.lbIndex - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); openLightbox(state.lbIndex + 1); }
+      else if (e.key === "p" || e.key === "P") {
+        state.pixelated = !state.pixelated;
+        if (state.lbMode === "anim") {
+          $("lbPixelBtn").classList.toggle("active", state.pixelated);
+          $("lbPixelBtn").textContent = state.pixelated ? "Pixelated (P)" : "Smooth (P)";
+          drawAnimFrame();
+        } else {
+          renderLightboxStage();
+        }
+      }
+      else if (e.key === "z" || e.key === "Z") {
+        if (state.lbMode !== "anim") { state.lbZoom = !state.lbZoom; renderLightboxStage(); }
+      }
+      else if (e.key === "v" || e.key === "V") {
+        e.preventDefault();
+        cycleLightboxMode();
+      }
+      else if (e.key === " " && playerActive()) {
+        e.preventDefault();
+        anim.playing = !anim.playing;
+        anim.lastTick = performance.now();
+        syncAnimControls();
+      }
+      else if (e.key === "[" && playerActive() && anim.meta && anim.meta.frames.length) {
+        e.preventDefault();
+        anim.playing = false;
+        anim.frameIdx = (anim.frameIdx - 1 + anim.meta.frames.length) % anim.meta.frames.length;
+        drawAnimFrame();
+      }
+      else if (e.key === "]" && playerActive() && anim.meta && anim.meta.frames.length) {
+        e.preventDefault();
+        anim.playing = false;
+        anim.frameIdx = (anim.frameIdx + 1) % anim.meta.frames.length;
+        drawAnimFrame();
+      }
+      return;
+    }
+    if (e.key === "/" && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    } else if (e.key === "Escape" && document.activeElement === searchInput && state.query) {
+      searchInput.value = "";
+      state.query = "";
+      clearSearch.classList.remove("show");
+      renderMain();
+    }
+  });
+
+  window.MortmainViewer = {
+    setTab(tabId) {
+      if (!TABS.some((t) => t.id === tabId)) return;
+      state.tab = tabId;
+      state.sub = "All";
+      state.limit = PAGE_SIZE;
+      renderTabs();
+      renderMain();
+    },
+    getState() {
+      return { tab: state.tab, sub: state.sub, isStatic: IS_STATIC, hasCatalog: Boolean(state.catalog), hasCatalog3d: Boolean(state.catalog3d) };
+    },
+  };
+
+  async function boot() {
+    if (IS_STATIC && window.MortmainBundle) {
+      await window.MortmainBundle.ready();
+    }
+    renderTabs();
+    renderMain();
+    const catUrl = IS_STATIC
+      ? (window.__MORTMAIN_STATIC__.catalogUrl || "data/catalog.json")
+      : "/catalog.json";
+    try {
+      const r = await fetch(catUrl);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const cat = await r.json();
+      prepareIndex(cat);
+      state.catalog = cat;
+      updateSummaryLine();
+      renderTabs();
+      if (state.tab !== "studio_dressing" && state.tab !== "studio_models") {
+        renderMain();
+      }
+    } catch (err) {
+      $("app").innerHTML = `<div class="empty">Failed to load catalog: ${esc(err.message)}</div>`;
+    }
+  }
+
+  boot();
+})();
+</script></div>
