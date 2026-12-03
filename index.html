@@ -839,9 +839,9 @@
   }
 
   .anim-status-badge {
-    position: absolute;
-    top: 10px;
-    left: 12px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--gold);
@@ -1702,8 +1702,6 @@
     .anim-frame-lbl { min-width: 72px; font-size: 10.5px; }
   }
 </style>
-</head>
-<body>
 <div class="mm-static-root"><header class="topbar">
   <div class="topbar-inner">
     <div class="brand-row">
@@ -1725,7 +1723,6 @@
     <nav class="tabs" id="tabsBar" role="tablist"></nav>
   </div>
 </header>
-<p style="margin:12px 20px;color:#a69c8b;font:13px system-ui">Round12 source preview. Factory gates and individual source review are separate; current native bank and capture acceptance remains pending.</p>
 
 <section id="studio3dMount" class="studio3d-mount active"></section>
 
@@ -1758,8 +1755,8 @@
     <button class="lb-nav lb-prev" id="lbPrev" title="Previous (←)">‹</button>
     <img id="lbImg" alt="">
     <div class="anim-player" id="animPlayer">
+      <span class="anim-status-badge" id="animStatusBadge">LIVE</span>
       <div class="anim-canvas-frame">
-        <span class="anim-status-badge" id="animStatusBadge">LIVE</span>
         <canvas id="animCanvas" width="320" height="320"></canvas>
       </div>
       <div class="anim-controls">
@@ -3304,6 +3301,3 @@
   boot();
 })();
 </script></div>
-
-</body>
-</html>

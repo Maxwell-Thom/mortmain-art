@@ -2,7 +2,7 @@
 
 Static export of the Mortmain art viewer.
 
-Art set: E3 round12. Source commit: `153499b6d71e10fc4cd49629ecfafe1a937d81ab`.
-Export generated: 2026-12-02 12:24:34 UTC.
+Art set: E3 round13. Source commit: `ec2bb3fd226cd79e9bd86d608cf56080b67b840f`.
+Prepared for publication: 2026-12-03 07:32:10 UTC.
 
-The export passed all seven viewer validation groups. Factory gate status and each source review are separate. Current native bank and capture acceptance remains pending; this preview does not mark Slice 1 complete.
+All seven viewer validation groups passed. Factory gate status and each source review are separate. Current native bank and capture acceptance remains pending; this preview does not mark Slice 1 complete.
